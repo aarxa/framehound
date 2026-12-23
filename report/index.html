@@ -1,0 +1,986 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>framehound watch: hexgl</title>
+<style>
+:root { color-scheme: dark; --bg: #111; --fg: #e6e6e6; --dim: #9a9a9a; --line: #2a2a2a; --hit: #ff6b6b; --box: #35d0ff; }
+body { margin: 0 auto; max-width: 1100px; padding: 24px 16px 64px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 17px; margin: 0 0 4px; }
+p { margin: 4px 0; } code { font: 13px ui-monospace, Menlo, monospace; } .dim { color: var(--dim); } .plant { color: #ffd479; }
+section { border-top: 1px solid var(--line); padding: 20px 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.frame { position: relative; } .frame img, .heat { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.heat { object-fit: cover; object-position: right; }
+.box { position: absolute; outline: 2px solid var(--box); }
+.draw { display: grid; grid-template-columns: minmax(0, 360px) 1fr; gap: 16px; margin: 12px 0; }
+.draw img { width: 100%; display: block; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 12px; }
+.thumb { color: var(--dim); text-decoration: none; font-size: 12px; } .thumb img { width: 100%; display: block; opacity: .75; }
+.thumb.hit img { outline: 2px solid var(--hit); opacity: 1; } .thumb.hit { color: var(--hit); }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 14px; } th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--dim); font-weight: 500; }
+@media (max-width: 640px) { .pair, .draw { grid-template-columns: 1fr; } }
+.about { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin: 0 0 20px; }
+.about a { color: var(--box); }
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0d0d'/%3E%3Crect x='9' y='9' width='14' height='14' fill='none' stroke='%2335d0ff' stroke-width='3'/%3E%3C/svg%3E">
+</head><body>
+<aside class="about">
+<p><a href="../">← Back to the demo</a></p>
+<p><b>A real framehound report.</b> <a href="https://github.com/BKcore/HexGL">HexGL</a> is an open-source WebGL racing
+game. In this copy of it, the file for the ship's texture holds the track's texture instead, as if the wrong file had
+shipped. framehound learned the correct build from ten minutes of play, then played this build for five minutes and
+wrote the report below: which frames look broken, where (the heatmap), and the draw calls that drew there, with the
+texture files they read.</p>
+<p><b>The result:</b> in 50 of the 55 frames it flagged, the first draw it names is the ship's (1,676 triangles), which reads <code>ships/feisar/diffuse.jpg</code>: the file to check.</p>
+<p class="dim">The report is as framehound wrote it, with its pictures saved as JPEG to keep the page small.
+How it works and the measured results: <a href="https://github.com/aarxa/framehound">github.com/aarxa/framehound</a>.
+HexGL is by Thibaut Despoulain (MIT).</p>
+</aside>
+
+<h1>framehound watch: hexgl</h1>
+<p class="dim">/HexGL-wrongtex/index.html?controlType=0&amp;quality=3&amp;hud=0&amp;godmode=1</p>
+<p>Played for 5 min and checked 86 frames. The model flagged 55.</p>
+
+<section><h2>Named first most often</h2>
+    <p class="dim">Draws are matched across frames by shader, size and textures. A broken asset or shader usually shows up here.</p>
+    <table><tr><th>Frames</th><th>Draw</th><th>Textures</th></tr><tr><td>50 (1, 2, 3, 5, 6, 8, 9, 11, …)</td>
+      <td>program 7, 1,676 triangles, to the offscreen 1280×720</td>
+      <td>ships/feisar/diffuse.jpg (1024×1024), ships/feisar/normal.jpg (1024×1024), ships/feisar/specular.jpg (1024×1024), skybox/dawnclouds/nz.jpg (1024×1024), unnamed (2048×2048)</td></tr><tr><td>3 (65, 66, 67)</td>
+      <td>program 10, 2 triangles, to the offscreen 1280×720</td>
+      <td>feisar/booster/boostersprite.jpg (700×700)</td></tr></table></section>
+<p class="dim">For each flagged frame, the draws listed are the ones that drew the flagged pixels, best match first, each with a picture of what it draws. A draw that never happened can't be listed: if the area looks empty, what's missing is something that should have been drawn there.</p>
+<section>
+      <h2>Frame 1, 3.1 s in</h2>
+      <p>Score 0.996 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0001.jpg" alt="frame 1"><span class="box" style="left:36.97916666666667%;top:55.55555555555556%;width:15.104166666666666%;height:28.703703703703702%"></span></div>
+      <img class="heat" src="heatmaps/0001.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0001-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 75% of the flagged area; 75% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0001-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 85% of the flagged area; 13% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0001-3.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 5% of the flagged area; 19% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 2, 6.6 s in</h2>
+      <p>Score 0.989 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0002.jpg" alt="frame 2"><span class="box" style="left:34.375%;top:57.407407407407405%;width:16.666666666666664%;height:25%"></span></div>
+      <img class="heat" src="heatmaps/0002.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0002-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 60% of the flagged area; 83% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0002-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 96% of the flagged area; 16% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0002-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 96% of the flagged area; 4% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 3, 9.9 s in</h2>
+      <p>Score 0.944 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0003.jpg" alt="frame 3"><span class="box" style="left:36.97916666666667%;top:52.77777777777778%;width:15.104166666666666%;height:26.851851851851855%"></span></div>
+      <img class="heat" src="heatmaps/0003.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0003-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 50% of the flagged area; 73% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0003-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 73% of the flagged area; 13% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0003-3.jpg" alt="what draw 6 draws"><div><p><b>Draw #6</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 176 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 19% of the flagged area; 19% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 5, 16.2 s in</h2>
+      <p>Score 0.985 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0005.jpg" alt="frame 5"><span class="box" style="left:40.625%;top:56.481481481481474%;width:16.666666666666664%;height:27.77777777777778%"></span></div>
+      <img class="heat" src="heatmaps/0005.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0005-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 80% of the flagged area; 80% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0005-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 95% of the flagged area; 14% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0005-3.jpg" alt="what draw 22 draws"><div><p><b>Draw #22</b> · program 9, shader fb64dce7</p>
+      <p>drawArrays, 200 vertices (points), to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> textures.full/particles/spark.png (128×128)</p>
+      <p class="dim">Explains 8% of the flagged area; 15% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 6, 19.4 s in</h2>
+      <p>Score 0.99 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0006.jpg" alt="frame 6"><span class="box" style="left:26.5625%;top:57.407407407407405%;width:39.0625%;height:42.592592592592595%"></span></div>
+      <img class="heat" src="heatmaps/0006.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0006-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 42% of the flagged area; 96% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0006-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 93% of the flagged area; 38% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0006-3.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 6% of the flagged area; 93% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 8, 34.6 s in</h2>
+      <p>Score 0.981 (flagged above 0.942), most like <code>stretched_uvs</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0008.jpg" alt="frame 8"><span class="box" style="left:40.625%;top:55.55555555555556%;width:12.5%;height:25.925925925925924%"></span></div>
+      <img class="heat" src="heatmaps/0008.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0008-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 75% of the flagged area; 72% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0008-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 95% of the flagged area; 9% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0008-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 95% of the flagged area; 2% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 9, 37.7 s in</h2>
+      <p>Score 0.987 (flagged above 0.942), most like <code>dropped_faces</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0009.jpg" alt="frame 9"><span class="box" style="left:28.125%;top:41.66666666666667%;width:21.875%;height:41.66666666666667%"></span></div>
+      <img class="heat" src="heatmaps/0009.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0009-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 19% of the flagged area; 66% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0009-2.jpg" alt="what draw 10 draws"><div><p><b>Draw #10</b> · program 3, shader d65d2f0c</p>
+      <p>drawElements, 10 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> cityscape/start/start.jpg (700×130), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 25% of the flagged area; 37% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0009-3.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 45% of the flagged area; 18% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 11, 44.3 s in</h2>
+      <p>Score 0.946 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0011.jpg" alt="frame 11"><span class="box" style="left:39.58333333333333%;top:56.481481481481474%;width:16.666666666666664%;height:26.851851851851855%"></span></div>
+      <img class="heat" src="heatmaps/0011.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0011-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 69% of the flagged area; 73% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0011-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 99% of the flagged area; 13% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0011-3.jpg" alt="what draw 21 draws"><div><p><b>Draw #21</b> · program 9, shader fb64dce7</p>
+      <p>drawArrays, 200 vertices (points), to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> textures.full/particles/spark.png (128×128)</p>
+      <p class="dim">Explains 7% of the flagged area; 17% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 12, 47.5 s in</h2>
+      <p>Score 0.955 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0012.jpg" alt="frame 12"><span class="box" style="left:45.83333333333333%;top:52.77777777777778%;width:16.666666666666664%;height:29.629629629629626%"></span></div>
+      <img class="heat" src="heatmaps/0012.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0012-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 70% of the flagged area; 85% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0012-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 96% of the flagged area; 15% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0012-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 94% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 13, 50.9 s in</h2>
+      <p>Score 0.99 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0013.jpg" alt="frame 13"><span class="box" style="left:40.10416666666667%;top:56.481481481481474%;width:16.145833333333336%;height:32.407407407407405%"></span></div>
+      <img class="heat" src="heatmaps/0013.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0013-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 73% of the flagged area; 76% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0013-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 91% of the flagged area; 15% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0013-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 94% of the flagged area; 4% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 15, 57.1 s in</h2>
+      <p>Score 0.959 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0015.jpg" alt="frame 15"><span class="box" style="left:47.91666666666667%;top:56.481481481481474%;width:18.229166666666664%;height:26.851851851851855%"></span></div>
+      <img class="heat" src="heatmaps/0015.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0015-1.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 75% of the flagged area; 86% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0015-2.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 99% of the flagged area; 13% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0015-3.jpg" alt="what draw 21 draws"><div><p><b>Draw #21</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 98% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 16, 60.4 s in</h2>
+      <p>Score 0.958 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0016.jpg" alt="frame 16"><span class="box" style="left:41.66666666666667%;top:55.55555555555556%;width:11.979166666666668%;height:25.925925925925924%"></span></div>
+      <img class="heat" src="heatmaps/0016.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0016-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 80% of the flagged area; 63% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0016-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 89% of the flagged area; 8% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0016-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 92% of the flagged area; 2% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 17, 63.8 s in</h2>
+      <p>Score 0.945 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0017.jpg" alt="frame 17"><span class="box" style="left:36.45833333333333%;top:53.70370370370371%;width:14.583333333333334%;height:24.074074074074073%"></span></div>
+      <img class="heat" src="heatmaps/0017.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0017-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 76% of the flagged area; 87% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0017-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 88% of the flagged area; 12% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0017-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 94% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 18, 66.9 s in</h2>
+      <p>Score 0.952 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0018.jpg" alt="frame 18"><span class="box" style="left:35.41666666666667%;top:55.55555555555556%;width:14.0625%;height:25%"></span></div>
+      <img class="heat" src="heatmaps/0018.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0018-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 70% of the flagged area; 74% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0018-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 90% of the flagged area; 12% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0018-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 92% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 20, 73.3 s in</h2>
+      <p>Score 0.988 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0020.jpg" alt="frame 20"><span class="box" style="left:41.66666666666667%;top:56.481481481481474%;width:17.1875%;height:26.851851851851855%"></span></div>
+      <img class="heat" src="heatmaps/0020.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0020-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 59% of the flagged area; 71% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0020-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 86% of the flagged area; 17% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0020-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 87% of the flagged area; 5% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 22, 80.1 s in</h2>
+      <p>Score 0.943 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0022.jpg" alt="frame 22"><span class="box" style="left:47.91666666666667%;top:56.481481481481474%;width:12.5%;height:29.629629629629626%"></span></div>
+      <img class="heat" src="heatmaps/0022.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0022-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 79% of the flagged area; 54% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0022-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 96% of the flagged area; 9% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0022-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 96% of the flagged area; 2% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 23, 83.7 s in</h2>
+      <p>Score 0.952 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0023.jpg" alt="frame 23"><span class="box" style="left:48.95833333333333%;top:55.55555555555556%;width:16.145833333333336%;height:29.629629629629626%"></span></div>
+      <img class="heat" src="heatmaps/0023.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0023-1.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 36% of the flagged area; 88% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0023-2.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 67% of the flagged area; 19% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0023-3.jpg" alt="what draw 15 draws"><div><p><b>Draw #15</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 6% of the flagged area; 47% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 24, 86.8 s in</h2>
+      <p>Score 0.976 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0024.jpg" alt="frame 24"><span class="box" style="left:39.0625%;top:55.55555555555556%;width:17.1875%;height:26.851851851851855%"></span></div>
+      <img class="heat" src="heatmaps/0024.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0024-1.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 57% of the flagged area; 86% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0024-2.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 98% of the flagged area; 16% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0024-3.jpg" alt="what draw 21 draws"><div><p><b>Draw #21</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 96% of the flagged area; 4% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 25, 90 s in</h2>
+      <p>Score 0.982 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 23 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0025.jpg" alt="frame 25"><span class="box" style="left:36.97916666666667%;top:55.55555555555556%;width:15.625%;height:25%"></span></div>
+      <img class="heat" src="heatmaps/0025.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0025-1.jpg" alt="what draw 12 draws"><div><p><b>Draw #12</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 83% of the flagged area; 76% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0025-2.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 82% of the flagged area; 11% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0025-3.jpg" alt="what draw 19 draws"><div><p><b>Draw #19</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 90% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 26, 93.1 s in</h2>
+      <p>Score 0.996 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0026.jpg" alt="frame 26"><span class="box" style="left:9.895833333333332%;top:32.407407407407405%;width:52.604166666666664%;height:67.5925925925926%"></span></div>
+      <img class="heat" src="heatmaps/0026.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0026-1.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 16% of the flagged area; 93% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0026-2.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 54% of the flagged area; 51% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0026-3.jpg" alt="what draw 13 draws"><div><p><b>Draw #13</b> · program 6, shader e42b651e</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> tracks/cityscape/diffuse.jpg (1024×1024), <code>tNormal</code> tracks/cityscape/normal.jpg (1024×1024), <code>tSpecular</code> tracks/cityscape/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 84% of the flagged area; 29% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 27, 96.4 s in</h2>
+      <p>Score 0.962 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0027.jpg" alt="frame 27"><span class="box" style="left:36.45833333333333%;top:54.629629629629626%;width:13.020833333333334%;height:24.074074074074073%"></span></div>
+      <img class="heat" src="heatmaps/0027.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0027-1.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 85% of the flagged area; 77% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0027-2.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 79% of the flagged area; 8% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0027-3.jpg" alt="what draw 21 draws"><div><p><b>Draw #21</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 89% of the flagged area; 2% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 28, 99.5 s in</h2>
+      <p>Score 0.993 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0028.jpg" alt="frame 28"><span class="box" style="left:0.5208333333333333%;top:65.74074074074075%;width:44.79166666666667%;height:34.25925925925926%"></span></div>
+      <img class="heat" src="heatmaps/0028.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0028-1.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 17% of the flagged area; 78% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0028-2.jpg" alt="what draw 3 draws"><div><p><b>Draw #3</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 62% of the flagged area; 30% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0028-3.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 49% of the flagged area; 32% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 29, 102.8 s in</h2>
+      <p>Score 0.998 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0029.jpg" alt="frame 29"><span class="box" style="left:0%;top:55.55555555555556%;width:57.291666666666664%;height:44.44444444444444%"></span></div>
+      <img class="heat" src="heatmaps/0029.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0029-1.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 18% of the flagged area; 84% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0029-2.jpg" alt="what draw 3 draws"><div><p><b>Draw #3</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 61% of the flagged area; 28% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0029-3.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 46% of the flagged area; 30% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 30, 106 s in</h2>
+      <p>Score 0.965 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 23 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0030.jpg" alt="frame 30"><span class="box" style="left:40.625%;top:52.77777777777778%;width:15.104166666666666%;height:26.851851851851855%"></span></div>
+      <img class="heat" src="heatmaps/0030.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0030-1.jpg" alt="what draw 12 draws"><div><p><b>Draw #12</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 50% of the flagged area; 89% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0030-2.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 75% of the flagged area; 14% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0030-3.jpg" alt="what draw 19 draws"><div><p><b>Draw #19</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 92% of the flagged area; 4% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 31, 109.4 s in</h2>
+      <p>Score 0.993 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0031.jpg" alt="frame 31"><span class="box" style="left:20.833333333333336%;top:42.592592592592595%;width:67.1875%;height:57.407407407407405%"></span></div>
+      <img class="heat" src="heatmaps/0031.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0031-1.jpg" alt="what draw 3 draws"><div><p><b>Draw #3</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 79% of the flagged area; 43% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0031-2.jpg" alt="what draw 13 draws"><div><p><b>Draw #13</b> · program 6, shader e42b651e</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> tracks/cityscape/diffuse.jpg (1024×1024), <code>tNormal</code> tracks/cityscape/normal.jpg (1024×1024), <code>tSpecular</code> tracks/cityscape/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 90% of the flagged area; 38% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0031-3.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 45% of the flagged area; 51% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 32, 112.4 s in</h2>
+      <p>Score 0.994 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0032.jpg" alt="frame 32"><span class="box" style="left:39.58333333333333%;top:55.55555555555556%;width:18.229166666666664%;height:26.851851851851855%"></span></div>
+      <img class="heat" src="heatmaps/0032.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0032-1.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 42% of the flagged area; 87% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0032-2.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 90% of the flagged area; 25% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0032-3.jpg" alt="what draw 21 draws"><div><p><b>Draw #21</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 93% of the flagged area; 6% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 34, 118.7 s in</h2>
+      <p>Score 0.987 (flagged above 0.942), most like <code>exploded_vertices</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0034.jpg" alt="frame 34"><span class="box" style="left:46.875%;top:55.55555555555556%;width:17.1875%;height:25.925925925925924%"></span></div>
+      <img class="heat" src="heatmaps/0034.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0034-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 76% of the flagged area; 81% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0034-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 93% of the flagged area; 14% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0034-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 94% of the flagged area; 4% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 37, 127.9 s in</h2>
+      <p>Score 0.946 (flagged above 0.942), most like <code>exploded_vertices</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0037.jpg" alt="frame 37"><span class="box" style="left:46.875%;top:61.111111111111114%;width:8.854166666666668%;height:20.37037037037037%"></span></div>
+      <img class="heat" src="heatmaps/0037.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0037-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 63% of the flagged area; 31% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0037-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 82% of the flagged area; 5% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0037-3.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 9, shader fb64dce7</p>
+      <p>drawArrays, 200 vertices (points), to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> textures.full/particles/cloud.png (256×256)</p>
+      <p class="dim">Explains 20% of the flagged area; 6% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 38, 131.4 s in</h2>
+      <p>Score 0.997 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0038.jpg" alt="frame 38"><span class="box" style="left:30.729166666666668%;top:55.55555555555556%;width:21.354166666666664%;height:44.44444444444444%"></span></div>
+      <img class="heat" src="heatmaps/0038.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0038-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 55% of the flagged area; 92% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0038-2.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 14% of the flagged area; 88% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0038-3.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 93% of the flagged area; 22% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 39, 134.8 s in</h2>
+      <p>Score 0.979 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0039.jpg" alt="frame 39"><span class="box" style="left:32.29166666666667%;top:57.407407407407405%;width:18.75%;height:42.592592592592595%"></span></div>
+      <img class="heat" src="heatmaps/0039.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0039-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 69% of the flagged area; 83% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0039-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 94% of the flagged area; 19% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0039-3.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 10% of the flagged area; 51% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 40, 138.1 s in</h2>
+      <p>Score 0.979 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0040.jpg" alt="frame 40"><span class="box" style="left:48.95833333333333%;top:55.55555555555556%;width:17.708333333333336%;height:34.25925925925926%"></span></div>
+      <img class="heat" src="heatmaps/0040.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0040-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 70% of the flagged area; 85% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0040-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 93% of the flagged area; 19% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0040-3.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 6% of the flagged area; 28% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 43, 147.4 s in</h2>
+      <p>Score 0.979 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0043.jpg" alt="frame 43"><span class="box" style="left:32.8125%;top:56.481481481481474%;width:19.270833333333336%;height:43.51851851851852%"></span></div>
+      <img class="heat" src="heatmaps/0043.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0043-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 56% of the flagged area; 81% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0043-2.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 12% of the flagged area; 75% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0043-3.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 95% of the flagged area; 21% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 44, 150.8 s in</h2>
+      <p>Score 0.975 (flagged above 0.942), most like <code>stretched_uvs</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0044.jpg" alt="frame 44"><span class="box" style="left:46.875%;top:54.629629629629626%;width:15.104166666666666%;height:24.074074074074073%"></span></div>
+      <img class="heat" src="heatmaps/0044.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0044-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 49% of the flagged area; 75% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0044-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 73% of the flagged area; 12% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0044-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 98% of the flagged area; 4% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 45, 154 s in</h2>
+      <p>Score 0.981 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0045.jpg" alt="frame 45"><span class="box" style="left:30.729166666666668%;top:54.629629629629626%;width:20.3125%;height:45.370370370370374%"></span></div>
+      <img class="heat" src="heatmaps/0045.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0045-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 50% of the flagged area; 93% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0045-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 93% of the flagged area; 27% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0045-3.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 9, shader fb64dce7</p>
+      <p>drawArrays, 200 vertices (points), to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> textures.full/particles/cloud.png (256×256)</p>
+      <p class="dim">Explains 24% of the flagged area; 49% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 46, 157.5 s in</h2>
+      <p>Score 0.968 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.2 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0046.jpg" alt="frame 46"><span class="box" style="left:41.14583333333333%;top:50.92592592592593%;width:15.104166666666666%;height:26.851851851851855%"></span></div>
+      <img class="heat" src="heatmaps/0046.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0046-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 58% of the flagged area; 92% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0046-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 93% of the flagged area; 16% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0046-3.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 4% of the flagged area; 34% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 54, 192.2 s in</h2>
+      <p>Score 0.987 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0054.jpg" alt="frame 54"><span class="box" style="left:41.14583333333333%;top:57.407407407407405%;width:16.145833333333336%;height:27.77777777777778%"></span></div>
+      <img class="heat" src="heatmaps/0054.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0054-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 82% of the flagged area; 63% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0054-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 96% of the flagged area; 11% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0054-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 94% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 55, 195.4 s in</h2>
+      <p>Score 0.985 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0055.jpg" alt="frame 55"><span class="box" style="left:38.02083333333333%;top:55.55555555555556%;width:17.708333333333336%;height:31.48148148148148%"></span></div>
+      <img class="heat" src="heatmaps/0055.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0055-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 82% of the flagged area; 79% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0055-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 84% of the flagged area; 14% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0055-3.jpg" alt="what draw 1 draws"><div><p><b>Draw #1</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 0% of the flagged area; 98% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 56, 198.9 s in</h2>
+      <p>Score 0.975 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0056.jpg" alt="frame 56"><span class="box" style="left:45.83333333333333%;top:52.77777777777778%;width:15.104166666666666%;height:25.925925925925924%"></span></div>
+      <img class="heat" src="heatmaps/0056.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0056-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 70% of the flagged area; 88% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0056-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 95% of the flagged area; 14% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0056-3.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 3% of the flagged area; 26% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 57, 202.1 s in</h2>
+      <p>Score 0.986 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0057.jpg" alt="frame 57"><span class="box" style="left:7.291666666666667%;top:70.37037037037037%;width:51.041666666666664%;height:29.629629629629626%"></span></div>
+      <img class="heat" src="heatmaps/0057.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0057-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 26% of the flagged area; 76% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0057-2.jpg" alt="what draw 16 draws"><div><p><b>Draw #16</b> · program 6, shader e42b651e</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> tracks/cityscape/diffuse.jpg (1024×1024), <code>tNormal</code> tracks/cityscape/normal.jpg (1024×1024), <code>tSpecular</code> tracks/cityscape/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 74% of the flagged area; 19% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0057-3.jpg" alt="what draw 3 draws"><div><p><b>Draw #3</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 69% of the flagged area; 19% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 58, 205.5 s in</h2>
+      <p>Score 0.956 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0058.jpg" alt="frame 58"><span class="box" style="left:38.54166666666667%;top:53.70370370370371%;width:15.104166666666666%;height:25.925925925925924%"></span></div>
+      <img class="heat" src="heatmaps/0058.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0058-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 83% of the flagged area; 78% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0058-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 87% of the flagged area; 11% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0058-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 90% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 59, 209 s in</h2>
+      <p>Score 0.991 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0059.jpg" alt="frame 59"><span class="box" style="left:19.791666666666664%;top:48.148148148148145%;width:44.27083333333333%;height:51.85185185185185%"></span></div>
+      <img class="heat" src="heatmaps/0059.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0059-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 22% of the flagged area; 80% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0059-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 67% of the flagged area; 45% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0059-3.jpg" alt="what draw 16 draws"><div><p><b>Draw #16</b> · program 6, shader e42b651e</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> tracks/cityscape/diffuse.jpg (1024×1024), <code>tNormal</code> tracks/cityscape/normal.jpg (1024×1024), <code>tSpecular</code> tracks/cityscape/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 81% of the flagged area; 25% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 60, 212.5 s in</h2>
+      <p>Score 0.984 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0060.jpg" alt="frame 60"><span class="box" style="left:40.625%;top:55.55555555555556%;width:15.104166666666666%;height:24.074074074074073%"></span></div>
+      <img class="heat" src="heatmaps/0060.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0060-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 54% of the flagged area; 87% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0060-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 79% of the flagged area; 13% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0060-3.jpg" alt="what draw 6 draws"><div><p><b>Draw #6</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 176 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 14% of the flagged area; 17% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 61, 215.7 s in</h2>
+      <p>Score 0.99 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0061.jpg" alt="frame 61"><span class="box" style="left:36.45833333333333%;top:56.481481481481474%;width:16.145833333333336%;height:25%"></span></div>
+      <img class="heat" src="heatmaps/0061.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0061-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 69% of the flagged area; 84% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0061-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 96% of the flagged area; 14% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0061-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 95% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 65, 227.8 s in</h2>
+      <p>Score 0.985 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0065.jpg" alt="frame 65"><span class="box" style="left:25.520833333333332%;top:32.407407407407405%;width:62.5%;height:67.5925925925926%"></span></div>
+      <img class="heat" src="heatmaps/0065.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0065-1.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 57% of the flagged area; 80% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0065-2.jpg" alt="what draw 3 draws"><div><p><b>Draw #3</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 74% of the flagged area; 50% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0065-3.jpg" alt="what draw 13 draws"><div><p><b>Draw #13</b> · program 6, shader e42b651e</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> tracks/cityscape/diffuse.jpg (1024×1024), <code>tNormal</code> tracks/cityscape/normal.jpg (1024×1024), <code>tSpecular</code> tracks/cityscape/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 90% of the flagged area; 42% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 66, 231.3 s in</h2>
+      <p>Score 0.979 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0066.jpg" alt="frame 66"><span class="box" style="left:5.208333333333334%;top:56.481481481481474%;width:51.041666666666664%;height:43.51851851851852%"></span></div>
+      <img class="heat" src="heatmaps/0066.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0066-1.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 73% of the flagged area; 45% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0066-2.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 20% of the flagged area; 75% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0066-3.jpg" alt="what draw 3 draws"><div><p><b>Draw #3</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 58% of the flagged area; 21% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 67, 234.5 s in</h2>
+      <p>Score 0.993 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 25 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0067.jpg" alt="frame 67"><span class="box" style="left:2.604166666666667%;top:33.33333333333333%;width:70.3125%;height:66.66666666666666%"></span></div>
+      <img class="heat" src="heatmaps/0067.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0067-1.jpg" alt="what draw 20 draws"><div><p><b>Draw #20</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 60% of the flagged area; 72% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0067-2.jpg" alt="what draw 13 draws"><div><p><b>Draw #13</b> · program 6, shader e42b651e</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> tracks/cityscape/diffuse.jpg (1024×1024), <code>tNormal</code> tracks/cityscape/normal.jpg (1024×1024), <code>tSpecular</code> tracks/cityscape/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 88% of the flagged area; 38% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0067-3.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 12% of the flagged area; 97% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 68, 237.6 s in</h2>
+      <p>Score 0.985 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0068.jpg" alt="frame 68"><span class="box" style="left:7.8125%;top:30.555555555555557%;width:56.25%;height:51.85185185185185%"></span></div>
+      <img class="heat" src="heatmaps/0068.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0068-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 19% of the flagged area; 95% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0068-2.jpg" alt="what draw 16 draws"><div><p><b>Draw #16</b> · program 6, shader e42b651e</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> tracks/cityscape/diffuse.jpg (1024×1024), <code>tNormal</code> tracks/cityscape/normal.jpg (1024×1024), <code>tSpecular</code> tracks/cityscape/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 83% of the flagged area; 20% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0068-3.jpg" alt="what draw 3 draws"><div><p><b>Draw #3</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 48% of the flagged area; 22% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 69, 240.7 s in</h2>
+      <p>Score 0.997 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0069.jpg" alt="frame 69"><span class="box" style="left:43.75%;top:51.85185185185185%;width:18.229166666666664%;height:28.703703703703702%"></span></div>
+      <img class="heat" src="heatmaps/0069.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0069-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 32% of the flagged area; 97% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0069-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 55% of the flagged area; 19% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0069-3.jpg" alt="what draw 3 draws"><div><p><b>Draw #3</b> · program 2, shader 0bef0edf</p>
+      <p>drawElements, 9,600 triangles, to the offscreen 2048×2048 target</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 54% of the flagged area; 12% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 70, 243.9 s in</h2>
+      <p>Score 0.975 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0070.jpg" alt="frame 70"><span class="box" style="left:46.875%;top:53.70370370370371%;width:18.229166666666664%;height:28.703703703703702%"></span></div>
+      <img class="heat" src="heatmaps/0070.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0070-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 56% of the flagged area; 87% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0070-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 82% of the flagged area; 16% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0070-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 96% of the flagged area; 4% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 71, 247.1 s in</h2>
+      <p>Score 0.978 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0071.jpg" alt="frame 71"><span class="box" style="left:41.14583333333333%;top:51.85185185185185%;width:16.666666666666664%;height:31.48148148148148%"></span></div>
+      <img class="heat" src="heatmaps/0071.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0071-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 52% of the flagged area; 89% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0071-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 95% of the flagged area; 18% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0071-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 94% of the flagged area; 4% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 73, 262.6 s in</h2>
+      <p>Score 0.998 (flagged above 0.942), most like <code>stretched_uvs</code>. Looked at 28 draws in 0.1 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0073.jpg" alt="frame 73"><span class="box" style="left:38.02083333333333%;top:53.70370370370371%;width:15.625%;height:25%"></span></div>
+      <img class="heat" src="heatmaps/0073.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0073-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 79% of the flagged area; 81% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0073-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 82% of the flagged area; 12% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0073-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 83% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 78, 278.2 s in</h2>
+      <p>Score 0.966 (flagged above 0.942), most like <code>dropped_faces</code>. Looked at 28 draws in 0.2 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0078.jpg" alt="frame 78"><span class="box" style="left:34.375%;top:57.407407407407405%;width:17.708333333333336%;height:42.592592592592595%"></span></div>
+      <img class="heat" src="heatmaps/0078.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0078-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 69% of the flagged area; 78% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0078-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 96% of the flagged area; 18% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0078-3.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 9% of the flagged area; 48% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 80, 284.2 s in</h2>
+      <p>Score 0.948 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.2 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0080.jpg" alt="frame 80"><span class="box" style="left:40.625%;top:53.70370370370371%;width:14.0625%;height:24.074074074074073%"></span></div>
+      <img class="heat" src="heatmaps/0080.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0080-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 67% of the flagged area; 80% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0080-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 98% of the flagged area; 11% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0080-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 96% of the flagged area; 3% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 84, 296.5 s in</h2>
+      <p>Score 0.998 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.2 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0084.jpg" alt="frame 84"><span class="box" style="left:74.47916666666666%;top:38.88888888888889%;width:25.520833333333332%;height:50%"></span></div>
+      <img class="heat" src="heatmaps/0084.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0084-1.jpg" alt="what draw 14 draws"><div><p><b>Draw #14</b> · program 5, shader 2255e538</p>
+      <p>drawElements, 168 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>No textures.</p>
+      <p class="dim">Explains 22% of the flagged area; 80% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0084-2.jpg" alt="what draw 15 draws"><div><p><b>Draw #15</b> · program 4, shader ce8c9ed3</p>
+      <p>drawElements, 168 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> bonus/base/diffuse.jpg (512×512), <code>tNormal</code> bonus/base/normal.jpg (512×512), <code>tSpecular</code> bonus/base/specular.jpg (512×512), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 5% of the flagged area; 93% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0084-3.jpg" alt="what draw 24 draws"><div><p><b>Draw #24</b> · program 11, shader 9a69f19a</p>
+      <p>drawElements, 2 triangles, to the offscreen 256×256 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> unnamed (1280×720)</p>
+      <p class="dim">Explains 87% of the flagged area; 16% of what it draws is flagged.</p></div></div>
+    </section>
+<section>
+      <h2>Frame 85, 300.2 s in</h2>
+      <p>Score 0.949 (flagged above 0.942), most like <code>missing_texture</code>. Looked at 28 draws in 0.2 s.</p>
+      
+      <div class="pair"><div class="frame"><img src="frames/0085.jpg" alt="frame 85"><span class="box" style="left:35.41666666666667%;top:50%;width:15.104166666666666%;height:27.77777777777778%"></span></div>
+      <img class="heat" src="heatmaps/0085.framehound.jpg" alt="heatmap"></div>
+      <div class="draw"><img src="draws/0085-1.jpg" alt="what draw 17 draws"><div><p><b>Draw #17</b> · program 7, shader 65f907ba</p>
+      <p>drawElements, 1,676 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>tDiffuse</code> ships/feisar/diffuse.jpg (1024×1024), <code>tNormal</code> ships/feisar/normal.jpg (1024×1024), <code>tSpecular</code> ships/feisar/specular.jpg (1024×1024), <code>tCube</code> skybox/dawnclouds/nz.jpg (1024×1024), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 63% of the flagged area; 94% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0085-2.jpg" alt="what draw 23 draws"><div><p><b>Draw #23</b> · program 10, shader 41f35767</p>
+      <p>drawElements, 2 triangles, to the offscreen 1280×720 target, blended, no depth test</p>
+      <p>Textures: <code>map</code> feisar/booster/boostersprite.jpg (700×700)</p>
+      <p class="dim">Explains 91% of the flagged area; 18% of what it draws is flagged.</p></div></div><div class="draw"><img src="draws/0085-3.jpg" alt="what draw 18 draws"><div><p><b>Draw #18</b> · program 8, shader 4b69bb7c</p>
+      <p>drawElements, 72 triangles, to the offscreen 1280×720 target, blended</p>
+      <p>Textures: <code>map</code> feisar/booster/booster.png (700×700), <code>shadowMap[0]</code> unnamed (2048×2048)</p>
+      <p class="dim">Explains 4% of the flagged area; 39% of what it draws is flagged.</p></div></div>
+    </section>
+<section><h2>Every frame checked</h2><p class="dim">Frame number and score; flagged frames are outlined.</p><div class="strip"><a class="thumb" href="frames/0000.jpg"><img src="frames/0000.jpg" alt=""><span>0 · 0.939</span></a><a class="thumb hit" href="frames/0001.jpg"><img src="frames/0001.jpg" alt=""><span>1 · 0.996</span></a><a class="thumb hit" href="frames/0002.jpg"><img src="frames/0002.jpg" alt=""><span>2 · 0.989</span></a><a class="thumb hit" href="frames/0003.jpg"><img src="frames/0003.jpg" alt=""><span>3 · 0.944</span></a><a class="thumb" href="frames/0004.jpg"><img src="frames/0004.jpg" alt=""><span>4 · 0.897</span></a><a class="thumb hit" href="frames/0005.jpg"><img src="frames/0005.jpg" alt=""><span>5 · 0.985</span></a><a class="thumb hit" href="frames/0006.jpg"><img src="frames/0006.jpg" alt=""><span>6 · 0.99</span></a><a class="thumb" href="frames/0007.jpg"><img src="frames/0007.jpg" alt=""><span>7 · 0.94</span></a><a class="thumb hit" href="frames/0008.jpg"><img src="frames/0008.jpg" alt=""><span>8 · 0.981</span></a><a class="thumb hit" href="frames/0009.jpg"><img src="frames/0009.jpg" alt=""><span>9 · 0.987</span></a><a class="thumb" href="frames/0010.jpg"><img src="frames/0010.jpg" alt=""><span>10 · 0.794</span></a><a class="thumb hit" href="frames/0011.jpg"><img src="frames/0011.jpg" alt=""><span>11 · 0.946</span></a><a class="thumb hit" href="frames/0012.jpg"><img src="frames/0012.jpg" alt=""><span>12 · 0.955</span></a><a class="thumb hit" href="frames/0013.jpg"><img src="frames/0013.jpg" alt=""><span>13 · 0.99</span></a><a class="thumb" href="frames/0014.jpg"><img src="frames/0014.jpg" alt=""><span>14 · 0.921</span></a><a class="thumb hit" href="frames/0015.jpg"><img src="frames/0015.jpg" alt=""><span>15 · 0.959</span></a><a class="thumb hit" href="frames/0016.jpg"><img src="frames/0016.jpg" alt=""><span>16 · 0.958</span></a><a class="thumb hit" href="frames/0017.jpg"><img src="frames/0017.jpg" alt=""><span>17 · 0.945</span></a><a class="thumb hit" href="frames/0018.jpg"><img src="frames/0018.jpg" alt=""><span>18 · 0.952</span></a><a class="thumb" href="frames/0019.jpg"><img src="frames/0019.jpg" alt=""><span>19 · 0.729</span></a><a class="thumb hit" href="frames/0020.jpg"><img src="frames/0020.jpg" alt=""><span>20 · 0.988</span></a><a class="thumb" href="frames/0021.jpg"><img src="frames/0021.jpg" alt=""><span>21 · 0.917</span></a><a class="thumb hit" href="frames/0022.jpg"><img src="frames/0022.jpg" alt=""><span>22 · 0.943</span></a><a class="thumb hit" href="frames/0023.jpg"><img src="frames/0023.jpg" alt=""><span>23 · 0.952</span></a><a class="thumb hit" href="frames/0024.jpg"><img src="frames/0024.jpg" alt=""><span>24 · 0.976</span></a><a class="thumb hit" href="frames/0025.jpg"><img src="frames/0025.jpg" alt=""><span>25 · 0.982</span></a><a class="thumb hit" href="frames/0026.jpg"><img src="frames/0026.jpg" alt=""><span>26 · 0.996</span></a><a class="thumb hit" href="frames/0027.jpg"><img src="frames/0027.jpg" alt=""><span>27 · 0.962</span></a><a class="thumb hit" href="frames/0028.jpg"><img src="frames/0028.jpg" alt=""><span>28 · 0.993</span></a><a class="thumb hit" href="frames/0029.jpg"><img src="frames/0029.jpg" alt=""><span>29 · 0.998</span></a><a class="thumb hit" href="frames/0030.jpg"><img src="frames/0030.jpg" alt=""><span>30 · 0.965</span></a><a class="thumb hit" href="frames/0031.jpg"><img src="frames/0031.jpg" alt=""><span>31 · 0.993</span></a><a class="thumb hit" href="frames/0032.jpg"><img src="frames/0032.jpg" alt=""><span>32 · 0.994</span></a><a class="thumb" href="frames/0033.jpg"><img src="frames/0033.jpg" alt=""><span>33 · 0.51</span></a><a class="thumb hit" href="frames/0034.jpg"><img src="frames/0034.jpg" alt=""><span>34 · 0.987</span></a><a class="thumb" href="frames/0035.jpg"><img src="frames/0035.jpg" alt=""><span>35 · 0.905</span></a><a class="thumb" href="frames/0036.jpg"><img src="frames/0036.jpg" alt=""><span>36 · 0.921</span></a><a class="thumb hit" href="frames/0037.jpg"><img src="frames/0037.jpg" alt=""><span>37 · 0.946</span></a><a class="thumb hit" href="frames/0038.jpg"><img src="frames/0038.jpg" alt=""><span>38 · 0.997</span></a><a class="thumb hit" href="frames/0039.jpg"><img src="frames/0039.jpg" alt=""><span>39 · 0.979</span></a><a class="thumb hit" href="frames/0040.jpg"><img src="frames/0040.jpg" alt=""><span>40 · 0.979</span></a><a class="thumb" href="frames/0041.jpg"><img src="frames/0041.jpg" alt=""><span>41 · 0.914</span></a><a class="thumb" href="frames/0042.jpg"><img src="frames/0042.jpg" alt=""><span>42 · 0.775</span></a><a class="thumb hit" href="frames/0043.jpg"><img src="frames/0043.jpg" alt=""><span>43 · 0.979</span></a><a class="thumb hit" href="frames/0044.jpg"><img src="frames/0044.jpg" alt=""><span>44 · 0.975</span></a><a class="thumb hit" href="frames/0045.jpg"><img src="frames/0045.jpg" alt=""><span>45 · 0.981</span></a><a class="thumb hit" href="frames/0046.jpg"><img src="frames/0046.jpg" alt=""><span>46 · 0.968</span></a><a class="thumb" href="frames/0047.jpg"><img src="frames/0047.jpg" alt=""><span>47 · 0.428</span></a><a class="thumb" href="frames/0048.jpg"><img src="frames/0048.jpg" alt=""><span>48 · 0.683</span></a><a class="thumb" href="frames/0049.jpg"><img src="frames/0049.jpg" alt=""><span>49 · 0.94</span></a><a class="thumb" href="frames/0050.jpg"><img src="frames/0050.jpg" alt=""><span>50 · 0.768</span></a><a class="thumb" href="frames/0051.jpg"><img src="frames/0051.jpg" alt=""><span>51 · 0.94</span></a><a class="thumb" href="frames/0052.jpg"><img src="frames/0052.jpg" alt=""><span>52 · 0.672</span></a><a class="thumb" href="frames/0053.jpg"><img src="frames/0053.jpg" alt=""><span>53 · 0.814</span></a><a class="thumb hit" href="frames/0054.jpg"><img src="frames/0054.jpg" alt=""><span>54 · 0.987</span></a><a class="thumb hit" href="frames/0055.jpg"><img src="frames/0055.jpg" alt=""><span>55 · 0.985</span></a><a class="thumb hit" href="frames/0056.jpg"><img src="frames/0056.jpg" alt=""><span>56 · 0.975</span></a><a class="thumb hit" href="frames/0057.jpg"><img src="frames/0057.jpg" alt=""><span>57 · 0.986</span></a><a class="thumb hit" href="frames/0058.jpg"><img src="frames/0058.jpg" alt=""><span>58 · 0.956</span></a><a class="thumb hit" href="frames/0059.jpg"><img src="frames/0059.jpg" alt=""><span>59 · 0.991</span></a><a class="thumb hit" href="frames/0060.jpg"><img src="frames/0060.jpg" alt=""><span>60 · 0.984</span></a><a class="thumb hit" href="frames/0061.jpg"><img src="frames/0061.jpg" alt=""><span>61 · 0.99</span></a><a class="thumb" href="frames/0062.jpg"><img src="frames/0062.jpg" alt=""><span>62 · 0.831</span></a><a class="thumb" href="frames/0063.jpg"><img src="frames/0063.jpg" alt=""><span>63 · 0.92</span></a><a class="thumb" href="frames/0064.jpg"><img src="frames/0064.jpg" alt=""><span>64 · 0.876</span></a><a class="thumb hit" href="frames/0065.jpg"><img src="frames/0065.jpg" alt=""><span>65 · 0.985</span></a><a class="thumb hit" href="frames/0066.jpg"><img src="frames/0066.jpg" alt=""><span>66 · 0.979</span></a><a class="thumb hit" href="frames/0067.jpg"><img src="frames/0067.jpg" alt=""><span>67 · 0.993</span></a><a class="thumb hit" href="frames/0068.jpg"><img src="frames/0068.jpg" alt=""><span>68 · 0.985</span></a><a class="thumb hit" href="frames/0069.jpg"><img src="frames/0069.jpg" alt=""><span>69 · 0.997</span></a><a class="thumb hit" href="frames/0070.jpg"><img src="frames/0070.jpg" alt=""><span>70 · 0.975</span></a><a class="thumb hit" href="frames/0071.jpg"><img src="frames/0071.jpg" alt=""><span>71 · 0.978</span></a><a class="thumb" href="frames/0072.jpg"><img src="frames/0072.jpg" alt=""><span>72 · 0.938</span></a><a class="thumb hit" href="frames/0073.jpg"><img src="frames/0073.jpg" alt=""><span>73 · 0.998</span></a><a class="thumb" href="frames/0074.jpg"><img src="frames/0074.jpg" alt=""><span>74 · 0.936</span></a><a class="thumb" href="frames/0075.jpg"><img src="frames/0075.jpg" alt=""><span>75 · 0.884</span></a><a class="thumb" href="frames/0076.jpg"><img src="frames/0076.jpg" alt=""><span>76 · 0.823</span></a><a class="thumb" href="frames/0077.jpg"><img src="frames/0077.jpg" alt=""><span>77 · 0.869</span></a><a class="thumb hit" href="frames/0078.jpg"><img src="frames/0078.jpg" alt=""><span>78 · 0.966</span></a><a class="thumb" href="frames/0079.jpg"><img src="frames/0079.jpg" alt=""><span>79 · 0.887</span></a><a class="thumb hit" href="frames/0080.jpg"><img src="frames/0080.jpg" alt=""><span>80 · 0.948</span></a><a class="thumb" href="frames/0081.jpg"><img src="frames/0081.jpg" alt=""><span>81 · 0.935</span></a><a class="thumb" href="frames/0082.jpg"><img src="frames/0082.jpg" alt=""><span>82 · 0.416</span></a><a class="thumb" href="frames/0083.jpg"><img src="frames/0083.jpg" alt=""><span>83 · 0.823</span></a><a class="thumb hit" href="frames/0084.jpg"><img src="frames/0084.jpg" alt=""><span>84 · 0.998</span></a><a class="thumb hit" href="frames/0085.jpg"><img src="frames/0085.jpg" alt=""><span>85 · 0.949</span></a></div></section>
+</body></html>
