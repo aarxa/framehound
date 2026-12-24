@@ -1,0 +1,26 @@
+{
+ "types": [
+  "none",
+  "missing_draw",
+  "missing_texture",
+  "exploded_vertices",
+  "broken_indices",
+  "lost_uvs",
+  "stretched_uvs",
+  "dropped_faces",
+  "inside_out",
+  "depth_test_off",
+  "additive_blend",
+  "nan_color"
+ ],
+ "encoder": "resnet34",
+ "width": 768,
+ "height": 448,
+ "frame_height": 432,
+ "threshold": 0.9418,
+ "auroc": 0.863,
+ "caught_at_5pct_false_alarms": 0.497,
+ "bytes": 48905961,
+ "part_bytes": 1048576,
+ "parts": 47
+}

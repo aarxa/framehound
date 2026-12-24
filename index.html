@@ -1,117 +1,23 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="ort" content="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>framehound: one file shipped wrong</title>
-<meta name="description" content="A real run of framehound: it learned a WebGL racing game, then found the build that shipped the wrong ship texture and named the draw call and the file.">
-<meta property="og:title" content="framehound: one file shipped wrong">
-<meta property="og:description" content="Spot the broken texture in a HexGL build, then see how framehound found it and named the file.">
-<meta property="og:image" content="https://aarxa.github.io/framehound/assets/f5.jpg">
+<title>framehound live: ship a bug, watch it get caught</title>
+<meta name="description" content="Play HexGL in your browser, ship a rendering bug into it while it runs, and watch framehound flag the frame and name the draw call behind it.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0d0d'/%3E%3Crect x='9' y='9' width='14' height='14' fill='none' stroke='%2335d0ff' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root {
-  --paper: #efede7; --ink: #0d0d0d; --dim: #5d5b56; --hit: #35d0ff;
-  --display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
-  --sans: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-  --rule: 1px solid var(--ink); --pad: clamp(16px, 3.2vw, 40px);
-}
-* { box-sizing: border-box; }
-html { background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
-body { margin: 0; font: 16px/1.5 var(--sans); }
-a { color: inherit; }
-img { display: block; max-width: 100%; }
-::selection { background: var(--ink); color: var(--paper); }
-.mono { font-family: var(--mono); font-size: 11px; line-height: 1.5; letter-spacing: .04em; text-transform: uppercase; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--pad); }
-
-.top { border-bottom: var(--rule); }
-.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; }
-.logo { font-family: var(--display); font-size: 24px; letter-spacing: .02em; text-decoration: none; }
-.top nav { display: flex; gap: 20px; }
-.top nav a { text-decoration: none; border-bottom: 1px solid transparent; }
-.top nav a:hover { border-color: var(--ink); }
-
-.bar { display: flex; justify-content: space-between; gap: 16px; border-top: var(--rule); padding-top: 10px; }
-h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(52px, 8vw, 120px); line-height: .96; margin: 18px 0 22px; letter-spacing: -.005em; }
-h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(40px, 6vw, 96px); line-height: .9; margin: 14px 0 20px; }
-.lede { font-size: clamp(19px, 2vw, 24px); line-height: 1.35; max-width: 34em; margin: 0 0 28px; }
-section { padding: clamp(40px, 7vw, 96px) 0 0; }
-
-/* the frame: a guess first, then a wipe between the frame and framehound's heatmap */
-.stage { position: relative; aspect-ratio: 16 / 9; border: var(--rule); overflow: hidden; background: #000; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
-.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.stage .heat { clip-path: inset(0 0 0 var(--wipe, 100%)); }
-.stage.guess { cursor: crosshair; }
-.stage .handle { position: absolute; top: 0; bottom: 0; left: var(--wipe, 100%); width: 2px; margin-left: -1px; background: var(--paper); box-shadow: 0 0 0 1px rgba(0,0,0,.35); display: none; pointer-events: none; }
-.stage .handle::after { content: '◀ ▶'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--paper); color: var(--ink); font: 500 11px var(--mono); padding: 6px 8px; border: var(--rule); white-space: nowrap; }
-.stage.wipe .handle { display: block; }
-.stage.wipe { cursor: ew-resize; }
-.stage .range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; display: none; }
-.stage.wipe .range { display: block; }
-.stage .box { position: absolute; outline: 2px solid var(--hit); display: none; pointer-events: none; }
-.stage.wipe .box { display: block; }
-.stage .tag { position: absolute; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; background: var(--paper); color: var(--ink); padding: 3px 7px; border: var(--rule); pointer-events: none; }
-.stage .tag.l { left: 10px; bottom: 10px; } .stage .tag.r { right: 10px; bottom: 10px; display: none; }
-.stage.wipe .tag.r { display: block; }
-.stage .mark { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 2px solid var(--paper); border-radius: 50%; box-shadow: 0 0 0 2px var(--ink); display: none; pointer-events: none; }
-.stage .mark.on { display: block; }
-
-.under { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; min-height: 40px; }
-.btn { display: inline-flex; gap: 10px; align-items: center; border: var(--rule); padding: 10px 16px; background: none; color: inherit; font: 500 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; text-decoration: none; }
-.btn:hover, .btn:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
-.verdict { font-size: clamp(19px, 2vw, 24px); font-weight: 500; margin: 0; }
-
-.reveal { display: none; grid-template-columns: 1.1fr 1fr; gap: clamp(20px, 3vw, 48px); margin-top: 28px; border-top: var(--rule); padding-top: 20px; }
-.reveal.on { display: grid; }
-.named p { margin: 0 0 10px; }
-.big { font-size: clamp(19px, 2vw, 24px); line-height: 1.35; }
-.files { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.files li { border: var(--rule); padding: 4px 10px; font: 12px var(--mono); }
-.files li.key { background: var(--ink); color: var(--paper); }
-.dim { color: var(--dim); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pair figure { margin: 0; } .pair img { border: var(--rule); width: 100%; aspect-ratio: 11 / 8; object-fit: cover; }
-.pair figcaption { margin-top: 6px; }
-
-.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: var(--rule); padding-top: 14px; margin-bottom: 36px; }
-.num b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(56px, 8vw, 128px); line-height: .9; }
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.tabs .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.flip { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
-.flip figure { margin: 0; } .flip figure img { border: var(--rule); width: 100%; }
-.flip figcaption { margin-top: 6px; }
-
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.steps div { border-top: var(--rule); padding-top: 12px; }
-.steps h3 { font-family: var(--display); font-weight: 400; font-size: 34px; text-transform: uppercase; margin: 6px 0 8px; line-height: 1; }
-.steps p, .why p { margin: 0; }
-.why { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.why p { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.45; }
-
-footer { margin-top: clamp(56px, 9vw, 120px); border-top: var(--rule); padding: 20px 0 48px; }
-footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
-.links { display: flex; gap: 10px; flex-wrap: wrap; }
-
-@media (max-width: 760px) {
-  .top nav a.hide-s { display: none; }
-  .reveal, .flip, .steps, .why { grid-template-columns: 1fr; }
-  .nums { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .bar span:last-child { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) { .stage .heat, .stage .handle { transition: clip-path .9s cubic-bezier(.2,.7,.2,1), left .9s cubic-bezier(.2,.7,.2,1); } .stage.dragging .heat, .stage.dragging .handle { transition: none; } }
-</style>
+<link rel="stylesheet" href="live.css">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="https://aarxa.com/projects">AARXA</a>
     <nav class="mono">
-      <a href="report/">Full report</a>
+      <a href="run/">A recorded run</a>
       <a href="https://github.com/aarxa/framehound">Source ↗</a>
       <a class="hide-s" href="https://aarxa.com">aarxa.com ↗</a>
     </nav>
@@ -119,156 +25,87 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 </header>
 
 <main class="wrap">
-  <section style="padding-top: clamp(24px, 4vw, 48px)">
-    <div class="bar mono"><span>[ framehound · a real run ]</span><span>HexGL · WebGL · 5 min of play</span></div>
-    <h1>One file shipped wrong.</h1>
-    <p class="lede">This is HexGL, an open-source WebGL racing game. In this build, one texture file holds the wrong picture. Can you spot it? <b>Tap where you think it is.</b></p>
+  <section style="padding-top: clamp(20px, 3vw, 40px)">
+    <div class="bar mono"><span>[ framehound · live ]</span><span>Runs in your browser · nothing is uploaded</span></div>
+    <h1>Ship a bug. Watch it get caught.</h1>
+    <p class="lede">This is HexGL, an open-source WebGL racing game. Beside it runs framehound, which learned what HexGL looks like from ten minutes of play. Drive, ship a rendering bug into the game, and watch framehound flag the frames, then name the draw call that went wrong.</p>
 
-    <div class="stage guess" id="hero">
-      <img class="base" alt="A frame from the HexGL build with the wrong texture: the ship races along a track past tall buildings">
-      <img class="heat" alt="framehound's heatmap over the same frame, glowing where it thinks the frame is broken">
-      <span class="box"></span><span class="mark"></span><span class="handle"></span>
-      <span class="tag l">The frame</span><span class="tag r">framehound's heatmap</span>
-      <input class="range" type="range" min="0" max="100" value="50" aria-label="Wipe between the frame and framehound's heatmap">
-    </div>
-    <div class="under">
-      <p class="verdict" id="verdict" aria-live="polite"></p>
-      <button class="btn" id="skip" type="button">Just show me →</button>
-    </div>
-
-    <div class="reveal" id="reveal">
-      <div class="named">
-        <p class="mono">What framehound named first</p>
-        <p class="big"><b>Draw #17: the ship.</b> 1,676 triangles, reading:</p>
-        <ul class="files">
-          <li class="key">ships/feisar/diffuse.jpg</li><li>ships/feisar/normal.jpg</li><li>ships/feisar/specular.jpg</li><li>skybox/dawnclouds/nz.jpg</li>
-        </ul>
-        <p>The first file is the one to check: it holds the track's texture, not the ship's. framehound found the draw by redrawing this frame 28 times, leaving out one draw call each time, in 0.1 s. The ship covers 80% of the area it flagged, and its best guess at the kind of glitch was a missing texture.</p>
-        <p class="dim">Next in line was the booster's glow sprite (2 triangles): it covers more of the flagged area, but only 14% of what it draws is flagged, so it ranks second.</p>
-        <p class="dim">Drag across the frame to compare it with the heatmap.</p>
-      </div>
-      <div>
-        <p class="mono">The ship, up close</p>
-        <div class="pair">
-          <figure><img src="assets/ship-correct.jpg" alt="The ship in the correct build: cyan with orange markings"><figcaption class="mono">Correct build</figcaption></figure>
-          <figure><img src="assets/ship-shipped.jpg" alt="The ship in this build: dark grey with the track's stripes"><figcaption class="mono">This build</figcaption></figure>
+    <div class="app">
+      <div class="game">
+        <div class="stage" id="stage">
+          <iframe id="game" title="HexGL" data-src="game/index.html?controlType=0&amp;quality=3&amp;hud=1&amp;godmode=1" allow="autoplay; gamepad"></iframe>
+          <canvas class="heat" id="heat" width="768" height="432"></canvas>
+          <div class="box" id="box"></div>
+          <div class="box" id="box2"></div>
+          <div class="frozen mono">Frozen · framehound is redrawing this frame</div>
+          <div class="cover" id="cover">
+            <p class="mono">HexGL by Thibaut Despoulain · MIT</p>
+            <p id="cover-note">Downloads about 70 MB the first time: the game, and framehound's model.</p>
+            <button class="btn" id="go" type="button" disabled>Loading…</button>
+          </div>
         </div>
-        <p class="dim" style="margin-top:10px">Easy to miss at racing speed.</p>
+        <div class="under">
+          <span class="mono keys" id="keys"><kbd>↑</kbd> accelerate <kbd>←</kbd><kbd>→</kbd> steer · click the game if the keys stop working</span>
+          <label class="mono"><input type="checkbox" id="show-heat"> Show what framehound sees</label>
+        </div>
+      </div>
+
+      <aside class="panel" aria-live="polite">
+        <div>
+          <h3><span>framehound</span><span class="dim" id="engine">loading the model</span></h3>
+          <div class="verdict" id="verdict">Waiting</div>
+          <div class="meter" id="meter"><i></i><b id="line"></b></div>
+          <div class="row mono dim"><span id="score">score –</span><span id="rate"></span></div>
+          <canvas class="spark" id="spark" width="660" height="112"></canvas>
+        </div>
+        <div>
+          <h3><span>Ship a bug</span><span class="dim">one at a time</span></h3>
+          <div class="bugs" id="bugs"></div>
+          <p class="what" id="bug-what">No bug. framehound should stay quiet.</p>
+        </div>
+        <div>
+          <h3><span>Name the draw</span></h3>
+          <div class="row"><button class="btn" id="name" type="button" disabled>Freeze and name it</button><button class="btn" id="resume" type="button" disabled>Resume</button></div>
+        </div>
+        <div>
+          <h3><span>This session</span></h3>
+          <div class="tally">
+            <div><b id="t-shipped">0</b><span class="mono dim">bugs shipped</span></div>
+            <div><b id="t-caught">0</b><span class="mono dim">flagged</span></div>
+            <div><b id="t-named">0</b><span class="mono dim">named first</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="result" id="result" aria-live="polite">
+        <h3><span>What framehound found</span></h3>
+        <p class="hint" id="name-hint">Freeze a frame and framehound draws it again with each draw call left out, to find the draws behind what it flagged.</p>
+        <div class="found" id="found"></div>
       </div>
     </div>
   </section>
 
   <section>
-    <div class="bar mono"><span>[ 02 ]</span><span>Five minutes of play</span></div>
-    <h2>Not a lucky frame.</h2>
-    <div class="nums">
-      <div class="num"><b>86</b><span class="mono">frames checked</span></div>
-      <div class="num"><b>55</b><span class="mono">flagged as broken</span></div>
-      <div class="num"><b>50</b><span class="mono">named the ship first</span></div>
-    </div>
-    <div class="tabs" id="tabs" role="group" aria-label="Choose a frame"></div>
-    <div class="flip">
-      <div>
-        <div class="stage wipe" id="flip">
-          <img class="base" alt=""><img class="heat" alt="">
-          <span class="box"></span><span class="handle"></span>
-          <span class="tag l">The frame</span><span class="tag r">framehound's heatmap</span>
-          <input class="range" type="range" min="0" max="100" value="50" aria-label="Wipe between the frame and framehound's heatmap">
-        </div>
-        <p class="mono" id="flipcap" style="margin-top:8px"></p>
-      </div>
-      <figure><img id="flipdraw" alt=""><figcaption class="mono">What draw #17 draws in this frame</figcaption></figure>
-    </div>
-  </section>
-
-  <section>
-    <div class="bar mono"><span>[ 03 ]</span><span>How it works</span></div>
+    <div class="bar mono"><span>[ 02 ]</span><span>How it works</span></div>
     <h2>Learn, watch, name.</h2>
     <div class="steps">
-      <div><span class="mono">01</span><h3>Learn</h3><p>framehound plays the correct build for ten minutes in headless Chrome. At moments along the way it freezes the game and redraws the frame with one draw call broken, in eleven ways: a texture that never loaded, garbage vertices, lost texture coordinates and more. That gives about a thousand frames where it knows exactly which pixels are wrong, and it trains a detector on them.</p></div>
-      <div><span class="mono">02</span><h3>Watch</h3><p>It plays the new build the same way and scores every frame it stops on. A frame scoring above the line it set while learning, where only 5% of correct frames would be flagged, is flagged, with a heatmap of where it looks wrong.</p></div>
-      <div><span class="mono">03</span><h3>Name</h3><p>For each flagged frame it draws the frame again with each draw call left out. The draws whose pixels fill the flagged area are the suspects, listed with their shader, triangle count and texture files, best match first.</p></div>
+      <div><span class="mono">01</span><h3>Learn</h3><p>framehound played the correct build of HexGL for ten minutes in headless Chrome. At moments along the way it froze the game and drew the frame again with one draw call broken, in eleven ways. Those frames, where it knows exactly which pixels are wrong, trained a detector for this one game.</p></div>
+      <div><span class="mono">02</span><h3>Watch</h3><p>Here that detector runs in your browser on the frames you play, several times a second with WebGPU. A frame scoring above the line it set while learning, where 5% of correct frames would be flagged, counts as broken. Three of the last five checks must agree before it flags.</p></div>
+      <div><span class="mono">03</span><h3>Name</h3><p>When you freeze a frame, framehound draws it again with each draw call left out and sees which pixels change. The draws whose pixels fill the flagged area are the suspects, listed with their triangle count and the texture files they read.</p></div>
     </div>
-  </section>
-
-  <section>
-    <div class="bar mono"><span>[ 04 ]</span><span>Why one game at a time</span></div>
-    <h2>Broken depends on the game.</h2>
-    <div class="why">
-      <p>I first tried one model to spot glitches in any game. Trained on 145 three.js examples, it scored 0.62 on 27 others, and on real game screenshots it did no better than chance. A dark ship, a missing wall or a mesh drawn inside out can be exactly what another game intends.</p>
-      <p>So framehound learns each game on its own, from ten minutes of play. The model behind this page scored 0.86 AUROC on views of the correct build it never trained on. On two open-source games it reaches 0.90 and 0.94, and it caught a broken shader that three.js really shipped, in r161.</p>
-    </div>
+    <p class="fine dim" style="margin-top:28px">The bugs are made live in the running game. Inside out, stretched texture, lost texture coordinates and corrupt vertices come from the same code framehound used to break frames while it learned; the two texture bugs are made in three.js itself, the way a wrong or missing file would be. Either way the frames are new: framehound has never seen this drive. On held-out frames of the correct build its detector scores 0.86 AUROC, and in test drives here it flagged every bug within about two seconds and never flagged the correct build. It is one model for one game; framehound learns each app on its own because what looks broken depends on the app.</p>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
     <div class="links">
-      <a class="btn" href="report/">Every frame: the full report →</a>
+      <a class="btn" href="run/">A recorded run, frame by frame →</a>
       <a class="btn" href="https://github.com/aarxa/framehound">Source on GitHub ↗</a>
     </div>
-    <p class="mono dim" style="margin:0">Real frames and results from one run. HexGL by Thibaut Despoulain (MIT). Built by Aarya · <a href="https://aarxa.com">aarxa.com</a></p>
+    <span class="mono dim">HexGL by Thibaut Despoulain (MIT) · ONNX Runtime Web (MIT) · built by Aarya · <a href="https://aarxa.com">aarxa.com</a></span>
   </div>
 </footer>
-
-<script>
-const D = {"frames": [{"m": 5, "s": 16.2, "score": 0.985, "region": [312, 244, 440, 364], "draws": [{"cov": 0.8, "focus": 0.8}]}, {"m": 34, "s": 118.7, "score": 0.987, "region": [360, 240, 492, 352], "draws": [{"cov": 0.76, "focus": 0.81}]}, {"m": 55, "s": 195.4, "score": 0.985, "region": [292, 240, 428, 376], "draws": [{"cov": 0.82, "focus": 0.79}]}, {"m": 73, "s": 262.6, "score": 0.998, "region": [292, 232, 412, 340], "draws": [{"cov": 0.79, "focus": 0.81}]}]};
-const W = 768, H = 432; // frame size the regions are measured in
-const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
-
-function setFrame(stage, f) {
-  stage.querySelector('.base').src = `assets/f${f.m}.jpg`;
-  stage.querySelector('.heat').src = `assets/h${f.m}.jpg`;
-  const [x0, y0, x1, y1] = f.region, b = stage.querySelector('.box').style;
-  b.left = `${x0 / W * 100}%`; b.top = `${y0 / H * 100}%`; b.width = `${(x1 - x0) / W * 100}%`; b.height = `${(y1 - y0) / H * 100}%`;
-}
-function wipeable(stage) {
-  const range = stage.querySelector('.range');
-  const set = (v) => { stage.style.setProperty('--wipe', `${v}%`); range.value = v; };
-  range.addEventListener('input', () => { stage.classList.add('dragging'); set(range.value); });
-  range.addEventListener('change', () => stage.classList.remove('dragging'));
-  return set;
-}
-
-// the guess
-const hero = document.getElementById('hero'), verdict = document.getElementById('verdict'), reveal = document.getElementById('reveal');
-const heroFrame = D.frames[0], setHero = wipeable(hero);
-setFrame(hero, heroFrame);
-let done = false;
-function show(hit) {
-  if (done) return; done = true;
-  hero.classList.remove('guess'); hero.classList.add('wipe');
-  setHero(100); requestAnimationFrame(() => requestAnimationFrame(() => setHero(45)));
-  verdict.textContent = hit === undefined ? "Here's what framehound saw." : hit ? 'You found it. So did framehound.' : 'Not quite. framehound pointed at the ship.';
-  document.getElementById('skip').textContent = 'See every frame →';
-  document.getElementById('skip').onclick = () => location.href = 'report/';
-  reveal.classList.add('on');
-}
-hero.addEventListener('click', (e) => {
-  if (done) return;
-  const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-  const m = hero.querySelector('.mark'); m.style.left = `${x / W * 100}%`; m.style.top = `${y / H * 100}%`; m.classList.add('on');
-  const [x0, y0, x1, y1] = heroFrame.region, pad = 24;
-  show(x > x0 - pad && x < x1 + pad && y > y0 - pad && y < y1 + pad);
-});
-document.getElementById('skip').addEventListener('click', () => show());
-
-// more frames from the same run
-const flip = document.getElementById('flip'), setFlip = wipeable(flip), tabs = document.getElementById('tabs');
-function pick(i) {
-  const f = D.frames[i];
-  setFrame(flip, f); setFlip(50);
-  flip.querySelector('.base').alt = `Frame ${f.m}, ${clock(f.s)} into the race`;
-  flip.querySelector('.heat').alt = `framehound's heatmap for frame ${f.m}`;
-  const d = document.getElementById('flipdraw'); d.src = `assets/d${f.m}.jpg`; d.alt = `What draw #17, the ship, draws in frame ${f.m}`;
-  document.getElementById('flipcap').textContent = `Frame ${f.m} · ${clock(f.s)} in · score ${f.score} (flagged above 0.942) · the ship covers ${Math.round(f.draws[0].cov * 100)}% of the flagged area`;
-  [...tabs.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-}
-D.frames.forEach((f, i) => {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = `${clock(f.s)} in`;
-  b.addEventListener('click', () => pick(i)); tabs.append(b);
-});
-pick(1);
-</script>
+<script type="module" src="live.js"></script>
 </body>
 </html>
