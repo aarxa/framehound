@@ -561,7 +561,8 @@ async function nameIt() {
   const tried = areas.reduce((n, a) => n + a.loc.tried, 0);
   const seconds = areas.reduce((n, a) => n + a.loc.seconds, 0);
   const card = (d, i) => {
-    const files = (d.textures ?? []).map((x) => x.file).filter(Boolean).slice(0, 3).join(', ');
+    const files = (d.textures ?? []).map((x) => x.file).filter(Boolean).slice(0, 3)
+      .map((f) => `<span>${f.replace(/\//g, '/<wbr>')}</span>`).join(''); // one file a line, breaking only after a slash
     return `<div class="draw${mine(d) ? ' yes' : ''}"><img alt="What draw #${d.index} draws" src="${d.image}">` +
       `<div><p><b>${i + 1}. Draw #${d.index}</b>${mine(d) ? '<span class="tag yes">your bug</span>' : ''}</p>` +
       `<p class="dim">${Math.round((d.count ?? 0) / 3).toLocaleString()} triangles · covers ${pct(d.coverage ?? 0)} of the flagged area</p>` +
