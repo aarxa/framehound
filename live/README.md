@@ -5,7 +5,7 @@ game, and watch framehound catch it. Everything runs in the browser: the game, f
 detector it learned for HexGL, run with [ONNX Runtime Web](https://onnxruntime.ai/) on WebGPU (or WebAssembly where
 WebGPU is missing). Nothing is uploaded.
 
-Live at [aarxa.github.io/framehound](https://aarxa.github.io/framehound/).
+Live at [framehound.netlify.app](https://framehound.netlify.app/).
 
 ## How it works
 
@@ -50,6 +50,9 @@ injector, and writes `live/dist`, a static site. Serve it from any static host. 
   copies it into the site instead.
 - HexGL's 1.5 MB background music is replaced with a second of silence. The game waits for every sound to load before
   it starts, and the music has nothing to do with rendering.
+
+It is published on Netlify: put `live/dist` together with the recorded run (`run/`) and its report (`report/`), then
+`netlify deploy --prod --dir <that folder>`.
 
 The first visit downloads about 70 MB: the 47 MB model, about 17 MB of game, and about 5 MB of ONNX Runtime.
 Add `?engine=wasm` to the page's address to try the WebAssembly path on a machine that has WebGPU.

@@ -3,9 +3,9 @@
 Finds rendering glitches in a WebGL game or app after learning what that app looks like broken, and points to the
 draw call that drew them.
 
-**Try it live:** [aarxa.github.io/framehound](https://aarxa.github.io/framehound/): drive HexGL in your browser, ship a rendering
+**Try it live:** [framehound.netlify.app](https://framehound.netlify.app/): drive HexGL in your browser, ship a rendering
 bug into the running game, and watch framehound flag it and name the draw call, all client-side ([how](live/README.md)).
-There is also [a recorded run](https://aarxa.github.io/framehound/run/) of `watch` on a HexGL build that shipped with the
+There is also [a recorded run](https://framehound.netlify.app/run/) of `watch` on a HexGL build that shipped with the
 wrong ship texture: in 50 of the 55 frames it flagged, it names the ship's draw first.
 
 You point it at the app. It plays the app in headless Chrome, freezes it at moments along the way, and redraws each

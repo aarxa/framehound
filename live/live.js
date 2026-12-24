@@ -76,9 +76,14 @@ async function fetchWithProgress(url, onProgress) {
 async function loadModel() {
   state.meta = await (await fetch('model/model.json')).json();
   ui.line.style.left = pct(state.meta.threshold);
-  const progress = (p) => { ui.engine.textContent = `loading the model ${pct(p)}`; };
+  // the first visit downloads about 70 MB, so the start button shows it moving too (until the game is ready to drive)
+  const progress = (p) => {
+    ui.engine.textContent = `loading the model ${pct(p)}`;
+    if (ui.go.disabled) ui.go.textContent = `Loading… ${pct(p)}`;
+  };
   const bytes = state.meta.parts ? await fetchParts(state.meta, progress) : await fetchWithProgress('model/model.onnx', progress);
   ui.engine.textContent = 'starting the model';
+  if (ui.go.disabled) ui.go.textContent = 'Loading the game…';
   let gpu = false;
   try { gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch { gpu = false; }
   if (new URLSearchParams(location.search).get('engine') === 'wasm') gpu = false; // to try the slower path
