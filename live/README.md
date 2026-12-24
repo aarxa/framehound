@@ -75,6 +75,11 @@ the time until three of five checks agreed.
 | Corrupt vertices | 38 of 132 | 0.5–5.8 s | 1 of 2 |
 | The correct build | 0 of 219 | never | |
 
+On the published page (December 23, same setup, one drive): wrong texture and inside out were flagged and named first;
+the mystery bug came up as corrupt vertices and was flagged but not named; the correct build had 0 of 56 checks over the
+line. On the WebAssembly path checks are about 1.5 s apart, so there are fewer frames to choose from: a stretched texture
+was flagged within a few checks, but the ship's draw came second, not first.
+
 Two drives are a small sample. An earlier version that looked only at the largest hot area missed both texture bugs
 in one drive, when a building close to the camera ran hotter than the ship.
 
