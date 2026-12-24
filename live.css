@@ -96,7 +96,8 @@ canvas.spark { width: 100%; height: 56px; display: block; margin-top: 8px; }
 .draw { display: grid; gap: 8px; align-content: start; }
 .draw img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: var(--rule); background: #000; }
 .draw p { margin: 0; font-size: 13px; line-height: 1.35; }
-.draw .files { font: 10.5px/1.35 var(--mono); word-break: break-all; color: var(--dim); margin-top: 3px; }
+.draw .files { font: 10.5px/1.35 var(--mono); overflow-wrap: anywhere; color: var(--dim); margin-top: 3px; }
+.draw .files span { display: block; }
 .draw.yes img { outline: 3px solid var(--hit); outline-offset: -1px; }
 .tag { display: inline-block; font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 1px 6px; border: var(--rule); margin-left: 4px; }
 .tag.yes { background: var(--hit); border-color: var(--hit); color: var(--ink); }
