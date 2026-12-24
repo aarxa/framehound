@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="ort" content="./ort/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>framehound live: ship a bug, watch it get caught</title>
+<meta name="description" content="Play HexGL in your browser, ship a rendering bug into it while it runs, and watch framehound flag the frame and name the draw call behind it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0d0d'/%3E%3Crect x='9' y='9' width='14' height='14' fill='none' stroke='%2335d0ff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="live.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="https://aarxa.com/projects">AARXA</a>
+    <nav class="mono">
+      <a href="run/">A recorded run</a>
+      <a href="https://github.com/aarxa/framehound">Source ↗</a>
+      <a class="hide-s" href="https://aarxa.com">aarxa.com ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section style="padding-top: clamp(20px, 3vw, 40px)">
+    <div class="bar mono"><span>[ framehound · live ]</span><span>Runs in your browser · nothing is uploaded</span></div>
+    <h1>Ship a bug. Watch it get caught.</h1>
+    <p class="lede">This is HexGL, an open-source WebGL racing game. Beside it runs framehound, which learned what HexGL looks like from ten minutes of play. Drive, ship a rendering bug into the game, and watch framehound flag the frames, then name the draw call that went wrong.</p>
+
+    <div class="app">
+      <div class="game">
+        <div class="stage" id="stage">
+          <iframe id="game" title="HexGL" data-src="game/index.html?controlType=0&amp;quality=3&amp;hud=1&amp;godmode=1" allow="autoplay; gamepad"></iframe>
+          <canvas class="heat" id="heat" width="768" height="432"></canvas>
+          <div class="box" id="box"></div>
+          <div class="box" id="box2"></div>
+          <div class="frozen mono">Frozen · framehound is redrawing this frame</div>
+          <div class="cover" id="cover">
+            <p class="mono">HexGL by Thibaut Despoulain · MIT</p>
+            <p id="cover-note">Downloads about 70 MB the first time: the game, and framehound's model.</p>
+            <button class="btn" id="go" type="button" disabled>Loading…</button>
+          </div>
+        </div>
+        <div class="under">
+          <span class="mono keys" id="keys"><kbd>↑</kbd> accelerate <kbd>←</kbd><kbd>→</kbd> steer · click the game if the keys stop working</span>
+          <label class="mono"><input type="checkbox" id="show-heat"> Show what framehound sees</label>
+        </div>
+      </div>
+
+      <aside class="panel" aria-live="polite">
+        <div>
+          <h3><span>framehound</span><span class="dim" id="engine">loading the model</span></h3>
+          <div class="verdict" id="verdict">Waiting</div>
+          <div class="meter" id="meter"><i></i><b id="line"></b></div>
+          <div class="row mono dim"><span id="score">score –</span><span id="rate"></span></div>
+          <canvas class="spark" id="spark" width="660" height="112"></canvas>
+        </div>
+        <div>
+          <h3><span>Ship a bug</span><span class="dim">one at a time</span></h3>
+          <div class="bugs" id="bugs"></div>
+          <p class="what" id="bug-what">No bug. framehound should stay quiet.</p>
+        </div>
+        <div>
+          <h3><span>Name the draw</span></h3>
+          <div class="row"><button class="btn" id="name" type="button" disabled>Freeze and name it</button><button class="btn" id="resume" type="button" disabled>Resume</button></div>
+        </div>
+        <div>
+          <h3><span>This session</span></h3>
+          <div class="tally">
+            <div><b id="t-shipped">0</b><span class="mono dim">bugs shipped</span></div>
+            <div><b id="t-caught">0</b><span class="mono dim">flagged</span></div>
+            <div><b id="t-named">0</b><span class="mono dim">named first</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="result" id="result" aria-live="polite">
+        <h3><span>What framehound found</span></h3>
+        <p class="hint" id="name-hint">Freeze a frame and framehound draws it again with each draw call left out, to find the draws behind what it flagged.</p>
+        <div class="found" id="found"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="bar mono"><span>[ 02 ]</span><span>How it works</span></div>
+    <h2>Learn, watch, name.</h2>
+    <div class="steps">
+      <div><span class="mono">01</span><h3>Learn</h3><p>framehound played the correct build of HexGL for ten minutes in headless Chrome. At moments along the way it froze the game and drew the frame again with one draw call broken, in eleven ways. Those frames, where it knows exactly which pixels are wrong, trained a detector for this one game.</p></div>
+      <div><span class="mono">02</span><h3>Watch</h3><p>Here that detector runs in your browser on the frames you play, several times a second with WebGPU. A frame scoring above the line it set while learning, where 5% of correct frames would be flagged, counts as broken. Three of the last five checks must agree before it flags.</p></div>
+      <div><span class="mono">03</span><h3>Name</h3><p>When you freeze a frame, framehound draws it again with each draw call left out and sees which pixels change. The draws whose pixels fill the flagged area are the suspects, listed with their triangle count and the texture files they read.</p></div>
+    </div>
+    <p class="fine dim" style="margin-top:28px">The bugs are made live in the running game. Inside out, stretched texture, lost texture coordinates and corrupt vertices come from the same code framehound used to break frames while it learned; the two texture bugs are made in three.js itself, the way a wrong or missing file would be. Either way the frames are new: framehound has never seen this drive. On held-out frames of the correct build its detector scores 0.86 AUROC, and in test drives here it flagged every bug within about two seconds and never flagged the correct build. It is one model for one game; framehound learns each app on its own because what looks broken depends on the app.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a class="btn" href="run/">A recorded run, frame by frame →</a>
+      <a class="btn" href="https://github.com/aarxa/framehound">Source on GitHub ↗</a>
+    </div>
+    <span class="mono dim">HexGL by Thibaut Despoulain (MIT) · ONNX Runtime Web (MIT) · built by Aarya · <a href="https://aarxa.com">aarxa.com</a></span>
+  </div>
+</footer>
+<script type="module" src="live.js"></script>
+</body>
+</html>

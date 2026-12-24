@@ -13,3 +13,4 @@ watch/
 native/build/
 native/layer/commands.inc
 native/godot-scene/.godot/
+live/dist/

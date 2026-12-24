@@ -231,6 +231,9 @@
   let applied = null;
   let skip = null; // a draw left out while locating
   let planted = null; // { draw, type, seed }: a glitch kept on across frames, for testing watch mode
+  // a glitch kept on while the page runs live (framehound live): on the draw that reads `file`, found on the next frame
+  // the page draws and then recognised by its program and vertex count
+  let live = null; // { type, seed, file, key }
   let inspect = null; // a draw whose state is read as it is drawn
   let inspected = null;
   // what happens to draw k this frame, if anything
@@ -281,17 +284,24 @@
     const upload = TEX_UPLOADS.has(name);
     return function (...args) {
       if (upload) noteTexture(this, name, args);
+      if (live && isDraw && mode === 'off') {
+        const g = liveMod(this, name, args);
+        if (g) return liveDraw(this, name, orig, args, g);
+      }
       if (mode === 'off' || mode === 'replay') return orig.apply(this, args);
       if (isDraw) {
         const k = drawIndex++;
         if (mode === 'glitch') {
           if (inspect === k) inspected = inspectDraw(this, name, args);
           const g = modFor(k);
-          return g ? glitchDraw(this, name, orig, args, g) : orig.apply(this, args);
+          if (g) return glitchDraw(this, name, orig, args, g);
+          const lg = liveMod(this, name, args);
+          return lg ? liveDraw(this, name, orig, args, lg) : orig.apply(this, args);
         }
         draws.push(describeDraw(this, name, args, k));
         if (capturing) frame.push({ target: this, fn: orig, args: args.map(snap), name, draw: k });
-        return orig.apply(this, args);
+        const lg = liveMod(this, name, args);
+        return lg ? liveDraw(this, name, orig, args, lg) : orig.apply(this, args);
       }
       if (!capturing || NOT_REPLAYED.test(name)) return orig.apply(this, args);
       const entry = { target: this, fn: orig, args: args.map(snap), name };
@@ -338,6 +348,11 @@
           const g = modFor(e.draw);
           if (g) {
             glitchDraw(e.target, e.name, e.fn, args, g);
+            continue;
+          }
+          const lg = liveMod(e.target, e.name, args);
+          if (lg) {
+            liveDraw(e.target, e.name, e.fn, args, lg);
             continue;
           }
         }
@@ -704,6 +719,43 @@
       draw();
     }
     return undefined;
+  }
+
+  // A live glitch: until the target draw is found, check each draw's textures for the file; after that, break every
+  // draw with the same program and vertex count (the same mesh drawn the same way), in every frame: drawn live,
+  // recorded, stepped or replayed, so a frozen frame shows the bug too.
+  function liveMod(gl, name, args) {
+    if (!live) return null;
+    const p = drawParams(name, args);
+    const prog = gl.getParameter(gl.CURRENT_PROGRAM);
+    const info = programInfo(gl, prog);
+    if (!info || !p) return null;
+    if (!live.key) {
+      if (!readsFile(gl, prog, info, live.file)) return null;
+      live.key = `${info.id}:${p.count}`;
+      live.found = { program: info.id, count: p.count };
+    }
+    return `${info.id}:${p.count}` === live.key ? { type: live.type, rnd: mulberry(live.seed) } : null;
+  }
+  function liveDraw(gl, name, orig, args, g) {
+    const keep = applied; // a sample() in progress reads `applied` for its own armed draw
+    applied = null;
+    glitchDraw(gl, name, orig, args, g);
+    live.applied = applied?.ok ?? false;
+    applied = keep;
+  }
+  function readsFile(gl, prog, info, file) {
+    const prevActive = gl.getParameter(gl.ACTIVE_TEXTURE);
+    let hit = false;
+    for (const u of info.allSamplers) {
+      const unit = gl.getUniform(prog, u.loc);
+      if (typeof unit !== 'number') continue;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      const tex = gl.getParameter(u.type === gl.SAMPLER_CUBE ? gl.TEXTURE_BINDING_CUBE_MAP : gl.TEXTURE_BINDING_2D);
+      if (tex && String(texInfo.get(tex)?.file ?? '').includes(file)) { hit = true; break; }
+    }
+    gl.activeTexture(prevActive);
+    return hit;
   }
 
   // What a draw call draws with, read just before it draws: the shader (three.js names its shaders), the textures it
@@ -1206,6 +1258,12 @@
     sample,
     locate,
     planted: () => planted && { draw: planted.draw, type: planted.type },
+    // framehound live: keep `type` on the draw that reads `file` while the page runs; live(null) turns it off
+    live(opts) {
+      live = opts ? { type: opts.type, seed: opts.seed ?? 1, file: opts.file, key: null } : null;
+      return true;
+    },
+    liveStatus: () => live && { type: live.type, file: live.file, found: live.found ?? null, applied: live.applied ?? null },
     unplant() {
       planted = null;
       return recover();
