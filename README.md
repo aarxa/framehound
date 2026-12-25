@@ -3,6 +3,11 @@
 Finds rendering glitches in a WebGL game or app after learning what that app looks like broken, and points to the
 draw call that drew them.
 
+[![The live demo: a bug shipped into the running HexGL game draws the ship inside out; framehound flags the frame, freezes it and names the ship's draw first](docs/live-demo.webp)](https://framehound.netlify.app/)
+
+*The live demo: a bug shipped into the running game draws the ship inside out. framehound flags the frame within
+seconds, freezes it, and names the ship's draw first.*
+
 **Try it live:** [framehound.netlify.app](https://framehound.netlify.app/): drive HexGL in your browser, ship a rendering
 bug into the running game, and watch framehound flag it and name the draw call, all client-side ([how](live/README.md)).
 There is also [a recorded run](https://framehound.netlify.app/run/) of `watch` on a HexGL build that shipped with the
